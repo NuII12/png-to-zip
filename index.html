@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="Hide ZIP archives inside PNG images locally in your browser.">
+  <title>PNG ZIP Hider</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="PNG ZIP Hider home"><span class="brand-mark">P<span>+</span></span><span>PNG ZIP <b>HIDER</b></span></a>
+    <div class="privacy"><span class="privacy-dot"></span> LOCAL PROCESSING <span class="divider">/</span> NO UPLOADS</div>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> IMAGE / ARCHIVE UTILITY</div>
+      <h1>Two files.<br><span>One image.</span></h1>
+      <p class="lead">Hide a ZIP archive inside an ordinary PNG. The image stays visually identical, while compatible archive tools can read the hidden files.</p>
+    </section>
+
+    <section class="workspace">
+      <nav class="tabs" aria-label="Tool mode">
+        <button class="tab active" data-mode="hide"><span class="tab-icon">＋</span> Hide files</button>
+        <button class="tab" data-mode="extract"><span class="tab-icon">↗</span> Extract archive</button>
+      </nav>
+
+      <section id="hide-panel" class="panel">
+        <div class="step-heading"><span class="step-number">01</span><div><h2>Choose your PNG</h2><p>The original image data is kept intact.</p></div></div>
+        <div class="upload-grid">
+          <div class="upload-card">
+            <input id="png-input" type="file" accept="image/png,.png" hidden>
+            <div class="dropzone" id="png-drop" tabindex="0" role="button" aria-label="Choose PNG image">
+              <div class="drop-icon image-icon">▧</div><strong>Drop a PNG image here</strong><span>or <u>browse files</u></span><small>PNG format only</small>
+            </div>
+            <div class="file-row hidden" id="png-file-row"><div class="file-symbol">PNG</div><div class="file-meta"><b id="png-name">image.png</b><span id="png-size">0 B</span></div><button class="remove" data-remove="png" aria-label="Remove image">×</button></div>
+            <div class="preview hidden" id="png-preview-wrap"><img id="png-preview" alt="Original PNG preview"><span>ORIGINAL IMAGE</span></div>
+          </div>
+        </div>
+
+        <div class="step-heading second-step"><span class="step-number">02</span><div><h2>Add files to hide</h2><p>Choose one or more files. They will be packaged into a ZIP.</p></div></div>
+        <input id="files-input" type="file" multiple hidden>
+        <div class="dropzone file-drop" id="files-drop" tabindex="0" role="button" aria-label="Choose files to hide">
+          <div class="drop-icon">⇧</div><strong>Drop files to add to your archive</strong><span>or <u>browse files</u></span><small>Any file type · Multiple files supported</small>
+        </div>
+        <div class="file-list hidden" id="file-list"></div>
+
+        <div class="action-row">
+          <div class="size-note"><span class="size-dot"></span><span id="total-size">0 files · 0 B</span></div>
+          <button id="hide-button" class="primary" disabled><span>Build hidden PNG</span><span class="arrow">↗</span></button>
+        </div>
+        <div class="progress-wrap hidden" id="hide-progress"><div class="progress-label"><span id="hide-progress-label">Preparing archive…</span><span id="hide-progress-pct">0%</span></div><div class="progress-track"><div id="hide-progress-bar"></div></div></div>
+        <div class="result hidden" id="hide-result" aria-live="polite">
+          <div class="result-check">✓</div><div class="result-copy"><b>Your PNG is ready</b><span id="result-detail">Archive appended successfully.</span></div><button id="download-png" class="secondary">Download PNG ↓</button>
+          <div class="result-preview"><img id="result-image" alt="PNG containing the hidden archive"></div>
+        </div>
+        <div class="error hidden" id="hide-error" role="alert"></div>
+      </section>
+
+      <section id="extract-panel" class="panel hidden">
+        <div class="step-heading"><span class="step-number">01</span><div><h2>Choose a PNG ZIP</h2><p>Select an image created with PNG ZIP Hider.</p></div></div>
+        <input id="extract-input" type="file" accept="image/png,.png,.zip,application/zip" hidden>
+        <div class="dropzone extract-drop" id="extract-drop" tabindex="0" role="button" aria-label="Choose PNG containing an archive">
+          <div class="drop-icon">⌕</div><strong>Drop your PNG ZIP here</strong><span>or <u>browse files</u></span><small>PNG with an appended ZIP archive</small>
+        </div>
+        <div class="file-row hidden" id="extract-file-row"><div class="file-symbol">PNG</div><div class="file-meta"><b id="extract-name">image.png</b><span id="extract-size">0 B</span></div><button class="remove" data-remove="extract" aria-label="Remove file">×</button></div>
+        <div class="progress-wrap hidden" id="extract-progress"><div class="progress-label"><span id="extract-progress-label">Scanning file…</span><span id="extract-progress-pct">0%</span></div><div class="progress-track"><div id="extract-progress-bar"></div></div></div>
+        <div class="result hidden" id="extract-result" aria-live="polite">
+          <div class="result-check">✓</div><div class="result-copy"><b>Archive detected</b><span id="extract-detail">Files recovered successfully.</span></div><button id="download-zip" class="secondary">Download ZIP ↓</button>
+          <div class="archive-list" id="archive-list"></div>
+        </div>
+        <div class="error hidden" id="extract-error" role="alert"></div>
+      </section>
+    </section>
+
+    <section class="footnotes">
+      <div><span class="foot-icon">◈</span><b>Image preserved</b><p>PNG bytes are not re-encoded or modified.</p></div>
+      <div><span class="foot-icon">⌘</span><b>Runs in your browser</b><p>Your files never leave this device.</p></div>
+      <div><span class="foot-icon">↗</span><b>ZIP compatible</b><p>Uses a standard appended ZIP archive.</p></div>
+    </section>
+    <footer><span>PNG ZIP HIDER <span class="muted">/</span> v1.0</span><span>MADE FOR LOCAL FILES</span></footer>
+  </main>
+</body>
+</html>
